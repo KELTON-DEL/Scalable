@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -10,13 +9,10 @@ const adminRoutes = require("./routes/adminRoutes");
 const supportRoutes = require("./routes/supportRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 
-
-
 const app = express();
 
-
-
 app.set("trust proxy", 1);
+
 // Allowed frontend applications
 const allowedOrigins = [
   process.env.CLIENT_URL,
@@ -29,7 +25,7 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests without an origin, such as Postman
+      // Allow requests without an origin, such as Postman or server-to-server calls
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
@@ -40,29 +36,25 @@ app.use(
   })
 );
 
-app.use("/api/payments", paymentRoutes);
-// Body parsing middleware
+// Body parsing middleware MUST come before routes that read req.body
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Database connection
 connectDB();
 
-// Authentication routes
+// API routes
 app.use("/api/auth", authRoutes);
-
-// Admin routes
 app.use("/api/admin", adminRoutes);
-
-// Customer support chat routes
 app.use("/api/support", supportRoutes);
+app.use("/api/payments", paymentRoutes);
 
 // Health check
 app.get("/", (req, res) => {
   res.send("AssetWise API is running");
 });
 
-// Error handler
+// Error handler (must be registered after routes and before app.listen)
 app.use((err, req, res, next) => {
   console.error(err);
 
