@@ -14,11 +14,16 @@ router.post("/stkpush", protect, async (req, res) => {
       return res.status(400).json({ message: "Please provide a valid phone number and amount." });
     }
 
+    const userIdPart = (req.user?._id || req.user?.id || "CLIENT")
+      .toString()
+      .slice(-5);
+    const timePart = Date.now().toString().slice(-5);
+
     const result = await initiateStkPush({
       phone,
       amount: numericAmount,
-      reference: `DEP-${req.user._id.toString().slice(-5)}-${Date.now().toString().slice(-5)}`,
-      description: `Wallet deposit for ${req.user.email || req.user._id}`,
+      reference: `DEP-${userIdPart}-${timePart}`,
+      description: `Wallet deposit for ${req.user?.email || userIdPart}`,
     });
 
     if (!result.success) {
@@ -39,7 +44,6 @@ router.post("/stkpush", protect, async (req, res) => {
     return res.status(500).json({ message: err.message || "Server error starting payment." });
   }
 });
-
 // GET /api/payments/status/:txId
 router.get("/status/:txId", protect, async (req, res) => {
   try {
