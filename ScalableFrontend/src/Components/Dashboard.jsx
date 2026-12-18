@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./Dashboard.css";
-
+import DepositModal from "./DepositModal";
 const Icons = {
   GoldBar: () => <svg viewBox="0 0 24 24" className="icon gold" fill="currentColor"><path d="M4 8h16l-2 8H6L4 8z" opacity=".4"/><path d="M2 18h20v2H2zM5 5h14l1.5 3H3.5L5 5z"/></svg>,
   SilverBar: () => <svg viewBox="0 0 24 24" className="icon silver" fill="currentColor"><path d="M3 9h18l-2 7H5L3 9z" opacity=".5"/><path d="M2 18h20v2H2zM5 6h14l1.5 2H3.5L5 6z"/></svg>,
@@ -77,6 +77,7 @@ export function Dashboard() {
   const [customDays, setCustomDays] = useState(30);
   const [autoRenewInput, setAutoRenewInput] = useState(true);
 
+   const [depositOpen, setDepositOpen] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState(1000);
   const [withdrawMethod, setWithdrawMethod] = useState("USDT (TRC20)");
   const [withdrawAddress, setWithdrawAddress] = useState("");
@@ -89,6 +90,7 @@ export function Dashboard() {
   const [chatLoading, setChatLoading] = useState(false);
   const [chatSending, setChatSending] = useState(false);
   const [chatError, setChatError] = useState("");
+
 
   // Persist investments, transactions, and balance to localStorage whenever they change.
   useEffect(() => {
@@ -613,11 +615,19 @@ export function Dashboard() {
 
               <button
                 className="primary-button full-button"
-                onClick={() => setDepositModalOpen(true)}
+               type="button" onClick={() => setDepositOpen(true)}
               >
-                Contact Customer Care
+                Deposit
               </button>
+              
             </article>
+
+                       <DepositModal
+  isOpen={depositOpen}
+  onClose={() => setDepositOpen(false)}
+  onDepositSuccess={() => {
+    // Re-fetch user profile / wallet balance & ledger here
+  }} />
 
             <article className="metric-card">
               <div className="metric-heading">

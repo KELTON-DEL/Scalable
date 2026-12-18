@@ -8,8 +8,13 @@ const connectDB = require("./config/database");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const supportRoutes = require("./routes/supportRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
+
+
 
 const app = express();
+
+
 
 app.set("trust proxy", 1);
 // Allowed frontend applications
@@ -35,6 +40,7 @@ app.use(
   })
 );
 
+app.use("/api/payments", paymentRoutes);
 // Body parsing middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
